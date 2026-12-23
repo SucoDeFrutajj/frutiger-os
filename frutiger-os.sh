@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # frutiger-os.sh
-# Debian 13 (trixie) mínimo  ->  XFCE4 ultra leve com visual Frutiger Aero   [v2]
+# Debian 13 (trixie) mínimo  ->  XFCE4 ultra leve com visual Frutiger Aero   [v3]
 # Alvo: notebook antigo (Pentium Dual-Core, 4 GB RAM, GPU SiS)
 #
 # Uso:  sudo bash frutiger-os.sh
@@ -428,8 +428,8 @@ mk_launcher 9 xfce4-terminal.desktop
 cat > "$STAGE/.config/xfce4/panel/whiskermenu-1.rc" <<'EOF'
 favorite-buttons=chromium.desktop,thunar.desktop,xfce4-terminal.desktop,frutiger-store.desktop,frutiger-sysinfo.desktop,frutiger-wallpaper.desktop
 button-title=Iniciar
-button-icon=start-here
-show-button-title=true
+button-icon=frutiger-start
+show-button-title=false
 show-button-icon=true
 menu-width=480
 menu-height=520
@@ -502,9 +502,113 @@ cat > "$XC/xfce4-panel.xml" <<'EOF'
 </channel>
 EOF
 
+# --- v3: atalhos de teclado (tecla Windows abre o Iniciar), ação do botão direito e barra Aero
+mkdir -p "$STAGE/.config/Thunar"
+cat > "$XC/xfce4-keyboard-shortcuts.xml" <<'XMLEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="custom" type="empty">
+      <property name="Super_L" type="string" value="xfce4-popup-whiskermenu"/>
+      <property name="Super_R" type="string" value="xfce4-popup-whiskermenu"/>
+      <property name="&lt;Super&gt;e" type="string" value="thunar"/>
+      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager"/>
+    </property>
+  </property>
+  <property name="xfwm4" type="empty">
+    <property name="custom" type="empty">
+      <property name="&lt;Super&gt;d" type="string" value="show_desktop_key"/>
+    </property>
+  </property>
+</channel>
+XMLEOF
+
+# botão direito na área de trabalho -> "Trocar papel de parede" (ação personalizada do Thunar)
+cat > "$STAGE/.config/Thunar/uca.xml" <<'XMLEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>preferences-desktop-wallpaper</icon>
+	<name>Trocar papel de parede</name>
+	<unique-id>1766000000000001</unique-id>
+	<command>/usr/local/bin/frutiger-wallpaper</command>
+	<description>Escolher outro papel de parede</description>
+	<patterns>Desktop;Área de Trabalho;Área de trabalho;Escritorio;Escritório</patterns>
+	<directories/>
+</action>
+</actions>
+XMLEOF
+
+# barra de tarefas Aero (sólida por padrão; "frutiger-glass" troca para a versão translúcida)
+cat > "$STAGE/.config/gtk-3.0/frutiger-panel-solid.css" <<'CSSEOF'
+/* Barra de tarefas estilo Windows 7 / Vista Aero (sem compositor) */
+.xfce4-panel.background, #XfcePanelWindow {
+  background-image: linear-gradient(to bottom,
+    #bfe3f7 0%, #6fb4e3 46%, #2b78bf 50%, #1d5da3 78%, #3b8fd0 100%);
+  background-color: #2b78bf;
+  border-top: 1px solid #e8f6ff;
+  box-shadow: inset 0 1px rgba(255,255,255,.55);
+}
+.xfce4-panel label { color: #ffffff; text-shadow: 0 1px 2px rgba(0,25,60,.85); }
+.xfce4-panel button {
+  background-image: none; background-color: transparent;
+  border: 1px solid transparent; border-radius: 4px;
+  box-shadow: none; padding: 2px 4px; color: #ffffff;
+}
+.xfce4-panel button:hover {
+  background-image: linear-gradient(to bottom,
+    rgba(255,255,255,.65) 0%, rgba(255,255,255,.22) 48%,
+    rgba(255,255,255,.06) 52%, rgba(255,255,255,.34) 100%);
+  border-color: rgba(255,255,255,.75);
+  box-shadow: inset 0 0 6px rgba(255,255,255,.45);
+}
+.xfce4-panel button:checked, .xfce4-panel button:active {
+  background-image: linear-gradient(to bottom,
+    rgba(255,255,255,.45) 0%, rgba(255,255,255,.15) 48%,
+    rgba(0,40,90,.20) 52%, rgba(255,255,255,.25) 100%);
+  border-color: rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 4px rgba(0,40,90,.55);
+}
+CSSEOF
+cat > "$STAGE/.config/gtk-3.0/frutiger-panel-glass.css" <<'CSSEOF'
+/* Barra de tarefas Aero com vidro translúcido (exige compositor) */
+.xfce4-panel.background, #XfcePanelWindow {
+  background-image: linear-gradient(to bottom,
+    rgba(191,227,247,.62) 0%, rgba(111,180,227,.55) 46%, rgba(43,120,191,.55) 50%, rgba(29,93,163,.60) 78%, rgba(59,143,208,.62) 100%);
+  background-color: rgba(43,120,191,.35);
+  border-top: 1px solid #e8f6ff;
+  box-shadow: inset 0 1px rgba(255,255,255,.55);
+}
+.xfce4-panel label { color: #ffffff; text-shadow: 0 1px 2px rgba(0,25,60,.85); }
+.xfce4-panel button {
+  background-image: none; background-color: transparent;
+  border: 1px solid transparent; border-radius: 4px;
+  box-shadow: none; padding: 2px 4px; color: #ffffff;
+}
+.xfce4-panel button:hover {
+  background-image: linear-gradient(to bottom,
+    rgba(255,255,255,.65) 0%, rgba(255,255,255,.22) 48%,
+    rgba(255,255,255,.06) 52%, rgba(255,255,255,.34) 100%);
+  border-color: rgba(255,255,255,.75);
+  box-shadow: inset 0 0 6px rgba(255,255,255,.45);
+}
+.xfce4-panel button:checked, .xfce4-panel button:active {
+  background-image: linear-gradient(to bottom,
+    rgba(255,255,255,.45) 0%, rgba(255,255,255,.15) 48%,
+    rgba(0,40,90,.20) 52%, rgba(255,255,255,.25) 100%);
+  border-color: rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 4px rgba(0,40,90,.55);
+}
+CSSEOF
+ln -sf frutiger-panel-solid.css "$STAGE/.config/gtk-3.0/frutiger-panel.css"
+cat > "$STAGE/.config/gtk-3.0/gtk.css" <<'CSSEOF'
+/* Frutiger OS — a aparência da barra de tarefas fica em frutiger-panel.css */
+@import url("frutiger-panel.css");
+CSSEOF
+
 # --- CSS glossy próprio (só no modo reserva, por cima do Greybird)
 if [[ $USE_CSS_OVERLAY -eq 1 ]]; then
-cat > "$STAGE/.config/gtk-3.0/gtk.css" <<'EOF'
+cat >> "$STAGE/.config/gtk-3.0/gtk.css" <<'EOF'
 /* Frutiger Aero — overlay glossy */
 button:not(.flat), headerbar button:not(.flat) {
   background-image: linear-gradient(to bottom, #ffffff 0%, #e8f7ff 48%, #bfe7fb 52%, #e4f7ff 100%);
@@ -571,6 +675,8 @@ if [[ -n $TARGET_USER && -d $TARGET_HOME ]]; then
   if [[ -d $TARGET_HOME/.config/xfce4 ]]; then
     cp -a "$TARGET_HOME/.config/xfce4" "$TARGET_HOME/.config/xfce4.bak-$(date +%s)"
   fi
+  [[ -e $TARGET_HOME/.config/Thunar/uca.xml ]] && rm -f "$STAGE/.config/Thunar/uca.xml"
+  [[ -L $TARGET_HOME/.config/gtk-3.0/frutiger-panel.css ]] && rm -f "$STAGE/.config/gtk-3.0/frutiger-panel.css"
   cp -a "$STAGE"/. "$TARGET_HOME"/
   # cp -a copiou também os atributos do diretório temporário (root, 700): restaura a home
   chown "$TARGET_USER:$(id -gn "$TARGET_USER")" "$TARGET_HOME"
@@ -711,7 +817,7 @@ systemctl kill -s HUP systemd-logind >/dev/null 2>&1 || true
 log "Chromium + policies"
 apt_install chromium
 cat > /etc/chromium.d/frutiger-flags <<'EOF'
-export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu --disable-smooth-scrolling --disable-features=MediaRouter,Translate --no-default-browser-check"
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu --disable-smooth-scrolling --disable-features=MediaRouter,Translate --no-default-browser-check --enable-low-end-device-mode"
 EOF
 mkdir -p /etc/chromium/policies/managed
 cat > /etc/chromium/policies/managed/frutiger.json <<EOF
@@ -1326,6 +1432,148 @@ Terminal=false
 Categories=System;PackageManager;
 DEOF
 chmod 644 /usr/share/applications/frutiger-*.desktop
+
+# ------------------------ 4c. VISUAL AERO E OTIMIZAÇÕES (v3) -----------------
+log "Botão Iniciar em esfera, gerenciador de tarefas e utilitários"
+apt_try xfce4-taskmanager
+apt_try libgtk-3-bin
+apt_try libnotify-bin
+mkdir -p /usr/share/icons/hicolor/scalable/apps
+cat > /usr/share/icons/hicolor/scalable/apps/frutiger-start.svg <<'ORBEOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+  <radialGradient id="body" cx="0.5" cy="0.85" r="0.95">
+    <stop offset="0" stop-color="#8ff3ff"/>
+    <stop offset="0.45" stop-color="#2a97e6"/>
+    <stop offset="1" stop-color="#083a86"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+    <stop offset="1" stop-color="#9fe8ff" stop-opacity=".35"/>
+  </linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity=".05"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d9ff9a"/>
+    <stop offset="1" stop-color="#2fb62a"/>
+  </linearGradient>
+</defs>
+<circle cx="32" cy="32" r="30" fill="url(#body)" stroke="url(#rim)" stroke-width="2.4"/>
+<path d="M32 46 C 20 42 17 28 24 19 C 31 22 40 22 45 14 C 49 27 44 41 32 46 Z" fill="url(#leaf)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.4"/>
+<path d="M32 44 C 33 35 37 27 43 20" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="19" cy="42" r="3.2" fill="#ffffff" fill-opacity=".35" stroke="#ffffff" stroke-opacity=".8" stroke-width="1"/>
+<circle cx="14.5" cy="34" r="1.8" fill="#ffffff" fill-opacity=".3" stroke="#ffffff" stroke-opacity=".7" stroke-width=".8"/>
+<ellipse cx="32" cy="17" rx="22" ry="12.5" fill="url(#gloss)"/>
+</svg>
+ORBEOF
+chmod 644 /usr/share/icons/hicolor/scalable/apps/frutiger-start.svg
+gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
+# efeito de vidro (EXPERIMENTAL): liga o compositor do xfwm4 e deixa a barra translúcida
+cat > /usr/local/bin/frutiger-glass <<'GEOF'
+#!/usr/bin/env bash
+# Uso: frutiger-glass on | off | toggle | status
+CSS="$HOME/.config/gtk-3.0"
+xq() { xfconf-query "$@"; }
+is_on() { [[ "$(xq -c xfwm4 -p /general/use_compositing 2>/dev/null)" == true ]]; }
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "Frutiger OS" "$1" || echo "$1"; }
+glass_on() {
+  xq -c xfwm4 -p /general/use_compositing -n -t bool -s true
+  for k in show_frame_shadow show_popup_shadow show_dock_shadow; do
+    xq -c xfwm4 -p "/general/$k" -n -t bool -s true
+  done
+  xq -c xfwm4 -p /general/frame_opacity -n -t int -s 92
+  mkdir -p "$CSS"; ln -sf frutiger-panel-glass.css "$CSS/frutiger-panel.css"
+  (xfce4-panel -r >/dev/null 2>&1 &)
+  notify "Efeito vidro ligado. Se ficar lento, desligue em: frutiger-glass off"
+}
+glass_off() {
+  xq -c xfwm4 -p /general/use_compositing -n -t bool -s false
+  for k in show_frame_shadow show_popup_shadow show_dock_shadow; do
+    xq -c xfwm4 -p "/general/$k" -n -t bool -s false
+  done
+  xq -c xfwm4 -p /general/frame_opacity -n -t int -s 100
+  mkdir -p "$CSS"; ln -sf frutiger-panel-solid.css "$CSS/frutiger-panel.css"
+  (xfce4-panel -r >/dev/null 2>&1 &)
+  notify "Efeito vidro desligado."
+}
+case "${1:-status}" in
+  on) glass_on ;;
+  off) glass_off ;;
+  toggle) if is_on; then glass_off; else glass_on; fi ;;
+  status) if is_on; then echo "ligado"; else echo "desligado"; fi ;;
+  *) echo "Uso: frutiger-glass on|off|toggle|status"; exit 1 ;;
+esac
+GEOF
+chmod 755 /usr/local/bin/frutiger-glass
+cat > /usr/share/applications/frutiger-glass.desktop <<'DEOF'
+[Desktop Entry]
+Type=Application
+Name=Efeito vidro (liga/desliga)
+Comment=Experimental: transparência estilo Aero. Pode deixar o PC mais lento.
+Exec=/usr/local/bin/frutiger-glass toggle
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+DEOF
+chmod 644 /usr/share/applications/frutiger-glass.desktop
+
+log "Otimizações extras do sistema"
+cat > /etc/sysctl.d/98-frutiger-extra.conf <<'EOF'
+vm.dirty_background_ratio=5
+vm.dirty_ratio=15
+kernel.nmi_watchdog=0
+EOF
+sysctl --system >/dev/null || warn "sysctl --system retornou erro."
+
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/frutiger.conf <<'EOF'
+[Journal]
+SystemMaxUse=50M
+RuntimeMaxUse=30M
+Compress=yes
+EOF
+systemctl restart systemd-journald >/dev/null 2>&1 || true
+
+# serviços que só atrasam o boot ou gastam CPU neste tipo de PC
+for svc in ModemManager.service NetworkManager-wait-online.service man-db.timer e2scrub_all.timer; do
+  systemctl disable --now "$svc" >/dev/null 2>&1 || true
+done
+
+# apt: sem pacotes "recomendados" e sem listas de traduções (atualiza bem mais rápido)
+cat > /etc/apt/apt.conf.d/99frutiger <<'EOF'
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+Acquire::Languages "none";
+EOF
+
+# desliga a ponte de acessibilidade dos programas GTK (economiza RAM e CPU)
+cat > /etc/X11/Xsession.d/56frutiger-env <<'EOF'
+export NO_AT_BRIDGE=1
+EOF
+chmod 644 /etc/X11/Xsession.d/56frutiger-env
+
+# disco rígido (HDD): escalonador BFQ deixa o sistema mais responsivo
+cat > /etc/udev/rules.d/60-frutiger-ioscheduler.rules <<'EOF'
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+EOF
+udevadm control --reload >/dev/null 2>&1 || true
+udevadm trigger --subsystem-match=block --action=change >/dev/null 2>&1 || true
+
+# noatime na raiz (menos escrita no disco); só mantém se o remount funcionar
+if grep -Eq '^[^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]' /etc/fstab \
+   && ! grep -Eq '^[^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]+[^[:space:]]*noatime' /etc/fstab; then
+  cp -a /etc/fstab /etc/fstab.bak-frutiger
+  sed -Ei 's|^([^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]+)([^[:space:]]+)|\1noatime,\2|' /etc/fstab
+  if mount -o remount / >/dev/null 2>&1; then
+    log "noatime aplicado na raiz"
+  else
+    cp -a /etc/fstab.bak-frutiger /etc/fstab
+    warn "Não consegui aplicar noatime; /etc/fstab restaurado."
+  fi
+fi
 
 # ------------------------ 5. REDE, SERVIÇOS, FINALIZAÇÃO ---------------------
 log "NetworkManager assumindo as interfaces"
