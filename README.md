@@ -12,6 +12,7 @@ Debian 13 + XFCE leve com visual Frutiger Aero (Windows 7 / Aqua), para PCs anti
 Para publicar uma melhoria: edite `frutiger-os.sh` e aumente o número em `VERSION`.
 
 ## Novidades
+- **v9**: Central Frutiger, wallpapers ampliados com super-resolução, firmware de Wi-Fi, firewall e atualizações de segurança automáticas, modo bateria automático, alerta de temperatura, protetor de tela de bolhas, terminal azul, apps essenciais (editor, visualizador de imagens, prints, bateria, brilho, USB) e aviso de nova versão.
 - **v8**: som de inicialização mais confiável (instala alsa-utils, tira do mudo na primeira vez, grava log em `~/.cache/frutiger-startup-sound.log`; `frutiger-startup-sound play` testa na hora).
 - **v7**: 5 papéis de parede novos (Aurora Vista, Laranja globo/bolhas, Cidade verde, Colina) ampliados para 1920x1080.
 - **v6**: tela de carregamento com bolhas (Plymouth) e boot silencioso; correção da aplicação do papel de parede (todos os monitores); `frutiger-splash graphics on|off` para placas de vídeo antigas.
